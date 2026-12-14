@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FloodGuard — Localized IoT Flood Early Warning System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#004AAD;
+    --blue-light:#1a64d4;
+    --blue-deep:#003080;
+    --dark:#303642;
+    --dark-deep:#1f242d;
+    --accent:#f9b347;
+    --cyan:#4BACC6;
+    --bg:#f4f7fb;
+    --white:#ffffff;
+    --muted:#5a6473;
+    --line:rgba(0,74,173,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--dark);
+    background:var(--bg);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk','Inter',sans-serif;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;height:auto;display:block}
+  .container{width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(16px,5vw,40px)}
+  .section{padding:clamp(56px,8vw,110px) 0;position:relative}
+  .section-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--blue);background:rgba(0,74,173,.08);
+    padding:6px 14px;border-radius:999px;margin-bottom:18px;
+  }
+  .section-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .section-title{font-size:clamp(28px,4.5vw,46px);margin-bottom:14px;color:var(--dark-deep)}
+  .section-sub{font-size:clamp(15px,2vw,18px);color:var(--muted);max-width:760px;margin-bottom:46px}
+  .eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    backdrop-filter:blur(12px);
+    background:rgba(48,54,66,.78);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    transition:background .3s ease;
+  }
+  header .container{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:18px}
+  .logo .mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    display:grid;place-items:center;color:#fff;font-size:18px;
+    box-shadow:0 6px 16px rgba(0,74,173,.4);
+  }
+  nav ul{display:flex;list-style:none;gap:clamp(10px,2vw,28px);align-items:center}
+  nav a{color:rgba(255,255,255,.82);font-size:14px;font-weight:500;transition:color .2s}
+  nav a:hover{color:#fff}
+  .nav-cta{
+    background:var(--accent);color:var(--dark-deep)!important;
+    padding:9px 18px;border-radius:999px;font-weight:600!important;
+  }
+  .menu-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;min-height:100vh;display:flex;align-items:center;
+    color:#fff;overflow:hidden;
+    background:linear-gradient(115deg,rgba(0,48,128,.92),rgba(48,54,66,.85)),
+      url('assets/hero-bg.jpeg') center/cover no-repeat;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 80% 20%,rgba(75,172,198,.25),transparent 40%);
+    pointer-events:none;
+  }
+  .hero .container{position:relative;z-index:2;padding-top:80px}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:8px 16px;border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;font-size:13px;font-weight:500;letter-spacing:.05em;
+    margin-bottom:26px;background:rgba(255,255,255,.06);
+  }
+  .hero-eyebrow .dot{width:8px;height:8px;background:#4ade80;border-radius:50%;box-shadow:0 0 0 4px rgba(74,222,128,.25);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .hero h1{
+    font-size:clamp(34px,7vw,76px);font-weight:800;
+    max-width:14ch;margin-bottom:22px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(135deg,#fff,#9ec9ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{font-size:clamp(16px,2.2vw,20px);max-width:60ch;color:rgba(255,255,255,.85);margin-bottom:38px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:54px}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 26px;border-radius:12px;font-weight:600;font-size:15px;
+    transition:transform .2s,box-shadow .2s;cursor:pointer;border:none;
+  }
+  .btn-primary{background:var(--accent);color:var(--dark-deep);box-shadow:0 10px 30px rgba(249,179,71,.35)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(249,179,71,.45)}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+  .btn-ghost:hover{background:rgba(255,255,255,.18)}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:clamp(24px,5vw,60px)}
+  .hero-stats .stat .num{font-family:'Space Grotesk';font-size:clamp(28px,4vw,42px);font-weight:700;color:#fff}
+  .hero-stats .stat .num .unit{font-size:.55em;color:var(--accent);margin-left:4px}
+  .hero-stats .stat .lbl{font-size:13px;color:rgba(255,255,255,.7);letter-spacing:.04em}
+  .scroll-hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:12px;letter-spacing:.15em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .scroll-hint .line{width:1px;height:36px;background:linear-gradient(rgba(255,255,255,.6),transparent);animation:scrollLine 2s infinite}
+  @keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.01%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* ---------- SECTION DIVIDER ---------- */
+  .part-divider{
+    background:linear-gradient(135deg,var(--dark-deep),var(--dark));
+    color:#fff;text-align:center;padding:clamp(40px,6vw,70px) 0;
+  }
+  .part-divider .part-label{font-size:13px;letter-spacing:.3em;color:var(--accent);font-weight:700;margin-bottom:12px}
+  .part-divider h2{font-size:clamp(24px,4vw,38px);color:#fff}
+
+  /* ---------- CARDS ---------- */
+  .grid{display:grid;gap:22px}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-4{grid-template-columns:repeat(4,1fr)}
+  .card{
+    background:#fff;border-radius:16px;padding:28px;
+    border:1px solid var(--line);
+    box-shadow:0 4px 20px rgba(48,54,66,.05);
+    transition:transform .25s,box-shadow .25s;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,74,173,.12)}
+  .card .ico{
+    width:48px;height:48px;border-radius:12px;
+    display:grid;place-items:center;font-size:22px;margin-bottom:16px;
+    background:linear-gradient(135deg,rgba(0,74,173,.12),rgba(75,172,198,.12));
+    color:var(--blue);
+  }
+  .card h3{font-size:19px;margin-bottom:8px;color:var(--dark-deep)}
+  .card p{font-size:14.5px;color:var(--muted)}
+
+  /* ---------- PROBLEM ---------- */
+  .problem{background:linear-gradient(180deg,#fff,var(--bg))}
+  .problem-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
+  .problem-list{display:grid;gap:16px}
+  .problem-item{
+    background:#fff;border-radius:14px;padding:22px 24px;
+    border-left:4px solid var(--blue);
+    box-shadow:0 4px 16px rgba(48,54,66,.05);
+    display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;
+  }
+  .problem-item .pnum{
+    font-family:'Space Grotesk';font-size:26px;font-weight:700;color:var(--blue);
+    min-width:38px;
+  }
+  .problem-item h4{font-size:16px;margin-bottom:6px;color:var(--dark-deep)}
+  .problem-item p{font-size:14px;color:var(--muted)}
+  .gap-callout{
+    background:linear-gradient(135deg,var(--blue-deep),var(--blue));
+    color:#fff;border-radius:18px;padding:34px;
+    box-shadow:0 20px 50px rgba(0,74,173,.3);
+  }
+  .gap-callout h3{font-size:22px;color:#fff;margin-bottom:14px}
+  .gap-callout p{color:rgba(255,255,255,.85);font-size:15px;margin-bottom:18px}
+  .gap-callout .compare{display:grid;gap:12px}
+  .gap-callout .compare div{
+    display:flex;gap:12px;align-items:flex-start;
+    background:rgba(255,255,255,.08);padding:14px;border-radius:10px;
+  }
+  .gap-callout .compare .x{color:#f87171;font-weight:700}
+  .gap-callout .compare .ok{color:#4ade80;font-weight:700}
+
+  /* ---------- SOLUTION ---------- */
+  .solution{background:#fff}
+  .workflow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+  .wf-step{
+    position:relative;background:linear-gradient(180deg,#fff,#f4f7fb);
+    border:1px solid var(--line);border-radius:16px;padding:30px 24px;
+    text-align:center;
+  }
+  .wf-step .step-num{
+    position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+    background:var(--blue);color:#fff;width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;font-weight:700;font-size:14px;font-family:'Space Grotesk';
+  }
+  .wf-step .ico{
+    width:60px;height:60px;border-radius:14px;margin:14px auto 18px;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    display:grid;place-items:center;font-size:28px;color:#fff;
+  }
+  .wf-step h4{font-size:18px;margin-bottom:8px;color:var(--dark-deep)}
+  .wf-step p{font-size:14px;color:var(--muted)}
+  .arrow{display:grid;place-items:center;color:var(--blue);font-size:24px}
+
+  /* ---------- FEASIBILITY ---------- */
+  .feasibility{background:var(--bg)}
+  .feasibility-img-wrap{
+    background:#fff;border-radius:18px;padding:24px;
+    box-shadow:0 10px 40px rgba(0,74,173,.08);border:1px solid var(--line);
+  }
+  .feasibility-img-wrap img{border-radius:10px;width:100%}
+
+  /* ---------- TECHNICAL ---------- */
+  .tech-stack{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .tech-img{background:#fff;border-radius:18px;padding:20px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,74,173,.08)}
+  .tech-img img{border-radius:10px;width:100%}
+  .comp-list{display:grid;gap:12px}
+  .comp-row{
+    display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;
+    padding:14px 16px;background:#fff;border-radius:12px;border:1px solid var(--line);
+  }
+  .comp-row .badge{
+    background:rgba(0,74,173,.1);color:var(--blue);font-size:12px;font-weight:700;
+    padding:5px 10px;border-radius:6px;white-space:nowrap;
+  }
+  .comp-row .info h5{font-size:14.5px;color:var(--dark-deep);margin-bottom:2px}
+  .comp-row .info p{font-size:13px;color:var(--muted)}
+
+  /* ---------- STATES ---------- */
+  .states-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+  .state-card{background:#fff;border-radius:16px;padding:26px;border:1px solid var(--line);box-shadow:0 4px 20px rgba(48,54,66,.05)}
+  .state-card .mode{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:6px;margin-bottom:14px}
+  .state-card.sleep .mode{background:rgba(75,172,198,.15);color:#1a6a82}
+  .state-card.active .mode{background:rgba(249,179,71,.18);color:#9a5a00}
+  .state-card h4{font-size:18px;margin-bottom:10px;color:var(--dark-deep)}
+  .state-card p{font-size:14px;color:var(--muted);margin-bottom:12px}
+  .state-card ul{list-style:none;display:grid;gap:8px}
+  .state-card li{font-size:13.5px;color:var(--dark);display:flex;gap:8px;align-items:flex-start}
+  .state-card li::before{content:"▸";color:var(--blue);font-weight:700}
+
+  /* ---------- POWER ---------- */
+  .power-block{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;margin-top:30px}
+  .formula-card{
+    background:linear-gradient(135deg,var(--dark-deep),var(--dark));
+    color:#fff;border-radius:18px;padding:34px;box-shadow:0 20px 50px rgba(48,54,66,.25);
+  }
+  .formula-card .label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;font-weight:700}
+  .formula-card .formula{font-family:'Space Grotesk';font-size:clamp(18px,3vw,26px);font-weight:700;color:#fff;margin-bottom:18px;line-height:1.4}
+  .formula-card .formula span{color:var(--accent)}
+  .formula-card p{color:rgba(255,255,255,.82);font-size:14px}
+  .power-img{background:#fff;border-radius:18px;padding:24px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,74,173,.08)}
+  .power-img img{width:100%;border-radius:10px}
+
+  /* ---------- ENCLOSURE ---------- */
+  .enclosure{background:var(--bg)}
+  .enclosure-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .enclosure-img{background:#fff;border-radius:18px;padding:24px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,74,173,.08)}
+  .enclosure-img img{width:100%;border-radius:10px}
+  .ip-badge{
+    display:inline-flex;align-items:center;gap:10px;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;font-family:'Space Grotesk';
+    margin-bottom:18px;box-shadow:0 10px 26px rgba(0,74,173,.3);
+  }
+  .feature-list{display:grid;gap:12px;margin-top:18px}
+  .feature-list li{list-style:none;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--dark)}
+  .feature-list li .check{color:var(--blue);font-weight:700;flex-shrink:0}
+
+  /* ---------- BUSINESS ---------- */
+  .biz{background:#fff}
+  .segment-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+  .seg-card{border-radius:18px;padding:30px;color:#fff;position:relative;overflow:hidden}
+  .seg-card.primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep))}
+  .seg-card.secondary{background:linear-gradient(135deg,var(--dark),var(--dark-deep))}
+  .seg-card .pct{font-family:'Space Grotesk';font-size:54px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:6px}
+  .seg-card .pct .small{font-size:.4em}
+  .seg-card h4{font-size:20px;margin-bottom:4px;color:#fff}
+  .seg-card .role{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:18px}
+  .seg-card ul{list-style:none;display:grid;gap:12px}
+  .seg-card li{font-size:13.5px;color:rgba(255,255,255,.92);display:flex;gap:10px;align-items:flex-start}
+  .seg-card li b{color:#fff;display:block;margin-bottom:2px}
+  .seg-card li span{color:rgba(255,255,255,.7);font-size:13px}
+
+  /* ---------- PIPELINE ---------- */
+  .pipeline{background:var(--bg)}
+  .pipeline-track{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px;position:relative}
+  .phase{
+    background:#fff;border-radius:16px;padding:26px 22px;
+    border:1px solid var(--line);box-shadow:0 4px 20px rgba(48,54,66,.05);
+    position:relative;
+  }
+  .phase .ph-num{
+    font-family:'Space Grotesk';font-size:13px;font-weight:700;color:var(--blue);
+    background:rgba(0,74,173,.1);padding:4px 10px;border-radius:6px;display:inline-block;margin-bottom:14px;
+  }
+  .phase h4{font-size:16.5px;margin-bottom:10px;color:var(--dark-deep)}
+  .phase p{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+  .phase .goal{font-size:12.5px;color:var(--blue);font-weight:600;background:rgba(0,74,173,.07);padding:8px 12px;border-radius:8px}
+
+  /* ---------- BOM ---------- */
+  .bom{background:#fff}
+  .bom-table-wrap{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,74,173,.08);margin-top:30px}
+  .bom-img-row img{width:100%}
+  table.bom-tbl{width:100%;border-collapse:collapse;font-size:14px}
+  table.bom-tbl th{
+    background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;
+    text-align:left;padding:16px 18px;font-weight:600;font-size:13px;letter-spacing:.04em;
+  }
+  table.bom-tbl td{padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.bom-tbl tr:last-child td{border-bottom:none}
+  table.bom-tbl tr:nth-child(even) td{background:rgba(0,74,173,.025)}
+  table.bom-tbl td.cat{font-weight:600;color:var(--blue);width:32%}
+  table.bom-tbl td.part{color:var(--dark)}
+  .bom-total{
+    background:linear-gradient(135deg,var(--dark-deep),var(--dark));color:#fff;
+    padding:24px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+  }
+  .bom-total .lbl{font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+  .bom-total .val{font-family:'Space Grotesk';font-size:30px;font-weight:700;color:#fff}
+  .bom-total .val .cur{font-size:.6em;color:rgba(255,255,255,.6);margin-right:6px}
+
+  /* ---------- ECONOMICS ---------- */
+  .economics{background:linear-gradient(135deg,var(--blue-deep),var(--dark-deep));color:#fff}
+  .economics .section-title{color:#fff}
+  .economics .section-sub{color:rgba(255,255,255,.75)}
+  .economics .section-tag{background:rgba(255,255,255,.1);color:#fff}
+  .econ-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:30px}
+  .econ-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:30px;backdrop-filter:blur(8px)}
+  .econ-card .tag{display:inline-block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px}
+  .econ-card h4{font-size:20px;color:#fff;margin-bottom:18px}
+  .econ-rows{display:grid;gap:14px}
+  .econ-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.15)}
+  .econ-row:last-child{border-bottom:none}
+  .econ-row .k{color:rgba(255,255,255,.75);font-size:14px}
+  .econ-row .v{font-family:'Space Grotesk';font-weight:700;color:#fff;font-size:16px}
+  .econ-row.highlight .v{color:var(--accent);font-size:20px}
+  .margin-bar{height:8px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-top:18px}
+  .margin-bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),#ffd17a);border-radius:999px}
+
+  /* ---------- TEAM ---------- */
+  .team{background:var(--bg)}
+  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+  .member{
+    background:#fff;border-radius:18px;padding:32px 26px;text-align:center;
+    border:1px solid var(--line);box-shadow:0 4px 20px rgba(48,54,66,.05);
+    transition:transform .25s,box-shadow .25s;
+  }
+  .member:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,74,173,.12)}
+  .avatar{
+    width:80px;height:80px;border-radius:50%;margin:0 auto 16px;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    display:grid;place-items:center;color:#fff;font-family:'Space Grotesk';
+    font-size:28px;font-weight:700;box-shadow:0 10px 26px rgba(0,74,173,.3);
+  }
+  .member h4{font-size:18px;margin-bottom:4px;color:var(--dark-deep)}
+  .member .role{font-size:13px;color:var(--blue);font-weight:600;margin-bottom:6px}
+  .member .id{font-size:12px;color:var(--muted);font-family:'Space Grotesk'}
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta-band{
+    background:linear-gradient(135deg,var(--blue),var(--blue-deep));
+    color:#fff;text-align:center;padding:clamp(50px,8vw,90px) 0;
+  }
+  .cta-band h2{font-size:clamp(26px,4.5vw,42px);color:#fff;margin-bottom:14px}
+  .cta-band p{color:rgba(255,255,255,.85);max-width:60ch;margin:0 auto 30px;font-size:16px}
+  footer{background:var(--dark-deep);color:rgba(255,255,255,.7);padding:50px 0 30px}
+  footer .container{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:32px}
+  footer h5{color:#fff;font-size:15px;margin-bottom:14px;font-family:'Space Grotesk'}
+  footer ul{list-style:none;display:grid;gap:8px}
+  footer a{color:rgba(255,255,255,.7);font-size:14px;transition:color .2s}
+  footer a:hover{color:#fff}
+  .foot-logo{display:flex;align-items:center;gap:10px;color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:18px;margin-bottom:12px}
+  .foot-logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-size:18px}
+  .copyright{border-top:1px solid rgba(255,255,255,.1);margin-top:30px;padding-top:20px;font-size:13px;text-align:center;color:rgba(255,255,255,.5)}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:960px){
+    .grid-4{grid-template-columns:repeat(2,1fr)}
+    .problem-grid,.tech-stack,.power-block,.enclosure-wrap,.segment-cards,.econ-grid,.team-grid{grid-template-columns:1fr}
+    .pipeline-track{grid-template-columns:repeat(2,1fr)}
+    .workflow{grid-template-columns:1fr}
+    .arrow{display:none}
+    footer .container{grid-template-columns:1fr;gap:24px}
+  }
+  @media (max-width:640px){
+    nav ul{display:none}
+    .menu-toggle{display:block}
+    .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+    .pipeline-track{grid-template-columns:1fr}
+    .hero-stats{gap:20px}
+    .hero-stats .stat .num{font-size:26px}
+    .bom-total{flex-direction:column;text-align:center}
+    .section{padding:56px 0}
+  }
+  @media (max-width:640px){
+    nav.open ul{
+      display:flex;flex-direction:column;position:fixed;top:64px;left:0;right:0;
+      background:rgba(48,54,66,.98);padding:20px;gap:14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header>
+  <div class="container">
+    <a href="#home" class="logo"><span class="mark">⚠</span> FloodGuard</a>
+    <nav id="nav">
+      <ul>
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#solution">Solution</a></li>
+        <li><a href="#technical">Technical</a></li>
+        <li><a href="#business">Business</a></li>
+        <li><a href="#economics">Economics</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#cta" class="nav-cta">Get Demo</a></li>
+      </ul>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container">
+    <span class="hero-eyebrow"><span class="dot"></span> Localized IoT Flood Early Warning System</span>
+    <h1>When the water rises, <span class="grad">we send the warning first.</span></h1>
+    <p class="lead">Solar-powered sensor boxes mounted on bridges, drains, and underpasses detect rising water in real time and give city authorities and local communities a <b>45–90 minute heads-up</b> before the streets flood.</p>
+    <div class="hero-cta">
+      <a href="#solution" class="btn btn-primary">Explore the Solution →</a>
+      <a href="#business" class="btn btn-ghost">View Business Plan</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="num">45–90<span class="unit">min</span></div><div class="lbl">Early warning lead time</div></div>
+      <div class="stat"><div class="num">~69<span class="unit">%</span></div><div class="lbl">Hardware margin per node</div></div>
+      <div class="stat"><div class="num">PKR 20–25K</div><div class="lbl">Per unit sale price</div></div>
+      <div class="stat"><div class="num">IP67</div><div class="lbl">Weatherproof rating</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll<span class="line"></span></div>
+</section>
+
+<!-- PART A DIVIDER -->
+<section class="part-divider">
+  <div class="container">
+    <div class="part-label">PART A</div>
+    <h2>Product Overview, Opportunity &amp; Feasibility</h2>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="section problem" id="problem">
+  <div class="container">
+    <span class="section-tag">Real-Life Market Gap &amp; Regional Dynamics</span>
+    <h2 class="section-title">Where floods break in Pakistan</h2>
+    <p class="section-sub">Government satellites and radars track massive rivers over days — but they miss the fast, sudden floods that hit where people actually live. The gap is worst in the places with the least coverage.</p>
+
+    <div class="problem-grid">
+      <div class="problem-list">
+        <div class="problem-item">
+          <div class="pnum">01</div>
+          <div>
+            <h4>City Monsoon Floods — Lahore &amp; Karachi</h4>
+            <p>Heavy rain falls on concrete roads. Water can't soak in, so underpasses and drains overflow within minutes.</p>
+          </div>
+        </div>
+        <div class="problem-item">
+          <div class="pnum">02</div>
+          <div>
+            <h4>Mountain Flash Floods — KP &amp; Gilgit-Baltistan</h4>
+            <p>Rainwater rushes down steep valleys at very high speed. Villages get almost no warning before floods arrive.</p>
+          </div>
+        </div>
+        <div class="problem-item">
+          <div class="pnum">03</div>
+          <div>
+            <h4>Agricultural Floods &amp; Hill Torrents — South Punjab &amp; Sindh</h4>
+            <p>Muddy water from mountains spreads onto flat farmland. Crops, animals, and homes can be destroyed overnight.</p>
+          </div>
+        </div>
+        <div class="problem-item">
+          <div class="pnum">04</div>
+          <div>
+            <h4>Rivers vs. Remote Areas</h4>
+            <p>Big rivers like the Indus and Jhelum have water sensors to track rising levels. But faraway villages and mountain streams don't — so people there often get no early warning or a way to monitor 24/7.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap-callout">
+        <h3>The problem in plain terms</h3>
+        <p>Big government weather satellites and radars are great at tracking massive rivers over days — but they miss fast, sudden floods right where people live, like city underpasses filling up in minutes or mountain streams overflowing without warning.</p>
+        <div class="compare">
+          <div><span class="x">✕</span> Satellites see the storm days away</div>
+          <div><span class="x">✕</span> Radars track big rivers — not local drains</div>
+          <div><span class="ok">✓</span> FloodGuard watches the water right at the street</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section solution" id="solution">
+  <div class="container">
+    <span class="section-tag">Introduction to the Solution &amp; Product Overview</span>
+    <h2 class="section-title">A sensor box where the flood actually happens</h2>
+    <p class="section-sub">Small, smart, solar-powered sensor boxes placed directly on bridges, drain pipes, and underpasses measure water levels automatically. Instead of telling people a storm is coming, the system gives authorities and communities a 45–90 minute heads-up before water floods their streets.</p>
+
+    <div class="workflow">
+      <div class="wf-step">
+        <div class="step-num">1</div>
+        <div class="ico">📡</div>
+        <h4>Sense</h4>
+        <p>A waterproof ultrasonic sensor continuously measures the water depth at the installation point.</p>
+      </div>
+      <div class="wf-step">
+        <div class="step-num">2</div>
+        <div class="ico">🧠</div>
+        <h4>Analyze</h4>
+        <p>The microcontroller checks whether the water is rising dangerously and decides when to escalate.</p>
+      </div>
+      <div class="wf-step">
+        <div class="step-num">3</div>
+        <div class="ico">🚨</div>
+        <h4>Alert</h4>
+        <p>Instant warning messages go to authorities and trigger local warning sirens in the at-risk area.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:30px">
+      <div class="card">
+        <div class="ico">☀️</div>
+        <h3>Solar-Powered</h3>
+        <p>A 5W panel keeps the node running through prolonged monsoon storms even without sunlight for days.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📶</div>
+        <h3>Cellular + Mesh</h3>
+        <p>LTE Cat-1 for backhaul to the cloud and LoRa mesh so clusters of nodes stay connected in remote terrain.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🛰️</div>
+        <h3>Hyper-Local</h3>
+        <p>Each node watches a single underpass or stream — the exact place satellites and radars can't see.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEASIBILITY -->
+<section class="section feasibility" id="feasibility">
+  <div class="container">
+    <span class="section-tag">Feasibility Analysis — Lecture #3 Alignment</span>
+    <h2 class="section-title">Is the idea actually buildable?</h2>
+    <p class="section-sub">We assessed FloodGuard across the four standard feasibility dimensions: technical, economic, operational, and regulatory. Every component is sourced from local Pakistani tech markets like Hall Road in Lahore.</p>
+
+    <div class="grid grid-4" style="margin-bottom:30px">
+      <div class="card">
+        <div class="ico">🔧</div>
+        <h3>Technical</h3>
+        <p>Off-the-shelf industrial components — ESP32, ultrasonic sensor, LTE modem — proven in field deployments.</p>
+      </div>
+      <div class="card">
+        <div class="ico">💰</div>
+        <h3>Economic</h3>
+        <p>Build cost of PKR 6,800 against a sale price of PKR 22,000 yields a healthy ~69% hardware margin.</p>
+      </div>
+      <div class="card">
+        <div class="ico">⚙️</div>
+        <h3>Operational</h3>
+        <p>Solar autonomy covers multi-day monsoon outages; LoRa mesh reduces per-site cellular dependency.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📋</div>
+        <h3>Regulatory</h3>
+        <p>Public procurement through PPRA registration opens direct access to government tenders and PDMA budgets.</p>
+      </div>
+    </div>
+
+    <div class="feasibility-img-wrap">
+      <img src="assets/feasibility.png" alt="Feasibility analysis diagram showing technical, economic, operational and regulatory feasibility of the FloodGuard system">
+    </div>
+  </div>
+</section>
+
+<!-- PART B DIVIDER -->
+<section class="part-divider">
+  <div class="container">
+    <div class="part-label">PART B</div>
+    <h2>Technical Overview &amp; Engineering</h2>
+  </div>
+</section>
+
+<!-- HARDWARE -->
+<section class="section" id="technical">
+  <div class="container">
+    <span class="section-tag">Hardware Architecture &amp; Components Stack</span>
+    <h2 class="section-title">Built from low-cost, industrial-grade electronics</h2>
+    <p class="section-sub">The core idea: sensor nodes are assembled from readily available components found in local Pakistani tech markets like Hall Road, Lahore — keeping cost low and supply reliable.</p>
+
+    <div class="tech-stack">
+      <div class="tech-img">
+        <img src="assets/hardware.png" alt="Hardware architecture diagram of the FloodGuard sensor node showing ESP32 microcontroller, ultrasonic sensor, LTE modem and LoRa transceiver connections">
+      </div>
+      <div class="comp-list">
+        <div class="comp-row">
+          <span class="badge">MCU</span>
+          <div class="info"><h5>ESP32-WROOM-32U</h5><p>Dual-core Wi-Fi/BLE SoC with U.FL external antenna — the brain of every node.</p></div>
+        </div>
+        <div class="comp-row">
+          <span class="badge">SENSOR</span>
+          <div class="info"><h5>JSN-SR04T Waterproof Ultrasonic</h5><p>Measures water depth from above the surface, immune to dirty monsoon water.</p></div>
+        </div>
+        <div class="comp-row">
+          <span class="badge">MODEM</span>
+          <div class="info"><h5>SIM800L / A7670 LTE Cat-1 M2M</h5><p>Backhaul link to the cloud dashboard over the cellular network.</p></div>
+        </div>
+        <div class="comp-row">
+          <span class="badge">MESH</span>
+          <div class="info"><h5>Semtech SX1276 LoRa 868 MHz</h5><p>Long-range transceiver so clusters of nodes relay data even without cell coverage.</p></div>
+        </div>
+        <div class="comp-row">
+          <span class="badge">POWER</span>
+          <div class="info"><h5>5W Solar + 2× 18650 Li-ion + TP4056 BMS</h5><p>Keeps the node alive through multi-day monsoon storms with no sunlight.</p></div>
+        </div>
+        <div class="comp-row">
+          <span class="badge">ENCLOSURE</span>
+          <div class="info"><h5>IP67 ABS Box + ePTFE Vent + IP68 Glands</h5><p>Sealed against water ingress while balancing internal pressure.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOWCHART / STATES -->
+<section class="section feasibility" id="flowchart">
+  <div class="container">
+    <span class="section-tag">System Flowchart &amp; State-Driven Execution</span>
+    <h2 class="section-title">How the system thinks — two power modes</h2>
+    <p class="section-sub">To save power, the sensor node doesn't stay awake full-time. It operates on a state-driven logic loop, cycling between a low-power sleep state and an active sensing state.</p>
+
+    <div class="feasibility-img-wrap" style="margin-bottom:30px">
+      <img src="assets/flowchart.png" alt="System flowchart showing the state-driven execution loop of the FloodGuard sensor node">
+    </div>
+
+    <div class="states-grid">
+      <div class="state-card sleep">
+        <span class="mode">Sleep Mode</span>
+        <h4>Ultra-low power standby</h4>
+        <p>The node drops into deep sleep, waking on a timer to take a measurement. Most of the duty cycle lives here to conserve battery.</p>
+        <ul>
+          <li>Periodic wake-up every few minutes</li>
+          <li>Radio (LTE/LoRa) powered down</li>
+          <li>Current draw measured in microamps</li>
+          <li>Extends battery autonomy across cloudy days</li>
+        </ul>
+      </div>
+      <div class="state-card active">
+        <span class="mode">Active Mode</span>
+        <h4>Sense → analyze → alert</h4>
+        <p>When the reading crosses a threshold or a wake interval fires, the node powers up the radio, evaluates the trend, and pushes an alert if needed.</p>
+        <ul>
+          <li>Ultrasonic depth reading taken</li>
+          <li>Microcontroller evaluates rise rate</li>
+          <li>Alert pushed to cloud + local siren</li>
+          <li>Returns to sleep once transmission completes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POWER MANAGEMENT -->
+<section class="section solution" id="power">
+  <div class="container">
+    <span class="section-tag">Power Management &amp; Battery Autonomy Math</span>
+    <h2 class="section-title">Engineered for prolonged monsoon storms</h2>
+    <p class="section-sub">The goal: ensure the sensor node operates continuously during prolonged monsoon storms when there is no sunlight for days. We size the battery against the node's average current draw.</p>
+
+    <div class="power-block">
+      <div class="formula-card">
+        <div class="label">Autonomy estimate (no solar input)</div>
+        <div class="formula">AUTONOMY HOURS = <span>BATTERY CAPACITY (2600 mAh)</span> ÷ AVERAGE CURRENT</div>
+        <p>With a 2600 mAh battery and an average current dominated by sleep-mode draw, the node survives multiple overcast days before solar recharge — the worst case during peak monsoon.</p>
+      </div>
+      <div class="power-img">
+        <img src="assets/power.png" alt="Power management calculation showing battery autonomy hours formula and current draw breakdown">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENCLOSURE -->
+<section class="section enclosure" id="enclosure">
+  <div class="container">
+    <span class="section-tag">IP67 Weatherproofing &amp; Enclosure Assembly</span>
+    <h2 class="section-title">Sealed against the water it warns about</h2>
+    <p class="section-sub">To ensure the embedded electronics stay safe from water hazards, we use the following assembly design — every cable entry, vent, and seam is rated for submersion and monsoon dust.</p>
+
+    <div class="enclosure-wrap">
+      <div class="enclosure-img">
+        <img src="assets/enclosure.png" alt="IP67 weatherproof enclosure assembly diagram showing ABS box, ePTFE vent plug and IP68 cable glands">
+      </div>
+      <div>
+        <span class="ip-badge">IP67 Rated</span>
+        <h3 style="font-size:22px;margin-bottom:12px;color:var(--dark-deep)">Built to survive the field</h3>
+        <p style="color:var(--muted);font-size:15px;margin-bottom:8px">Every node is sealed in an IP67 ABS enclosure with pressure-equalizing vents and submersion-rated cable glands, so the box that warns about floods can sit directly in the flood path.</p>
+        <ul class="feature-list">
+          <li><span class="check">✓</span> IP67 ABS enclosure — survives temporary submersion</li>
+          <li><span class="check">✓</span> ePTFE vent plug — equalizes pressure, blocks water ingress</li>
+          <li><span class="check">✓</span> IP68 cable glands — sealed entries for sensor and antenna</li>
+          <li><span class="check">✓</span> Custom single-layer PCB — compact, serviceable, low-cost</li>
+          <li><span class="check">✓</span> Solar panel mounted externally for direct sun exposure</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART C DIVIDER -->
+<section class="part-divider">
+  <div class="container">
+    <div class="part-label">PART C</div>
+    <h2>Business Plan &amp; Commercialization</h2>
+  </div>
+</section>
+
+<!-- CUSTOMER SEGMENTATION -->
+<section class="section biz" id="business">
+  <div class="container">
+    <span class="section-tag">Customer Segmentation &amp; Target Markets</span>
+    <h2 class="section-title">Two customer types, one revenue split</h2>
+    <p class="section-sub">We divided the customer base into two types and weighted them by the revenue each generates — government buyers anchor the business, private buyers expand the margin.</p>
+
+    <div class="segment-cards">
+      <div class="seg-card primary">
+        <div class="pct">80<span class="small">%</span></div>
+        <h4>B2G Customers</h4>
+        <div class="role">Primary — 80% Revenue</div>
+        <ul>
+          <li><div><b>Disaster Authorities (PDMAs / NDMAs)</b><span>Monitor floods in KP, GB, Punjab, Sindh</span></div></li>
+          <li><div><b>Municipal Water Authorities (WASA)</b><span>Send flood alerts for Lahore &amp; Karachi underpasses</span></div></li>
+          <li><div><b>Rescue Services (Rescue 1122)</b><span>Trigger automated emergency dispatch</span></div></li>
+        </ul>
+      </div>
+      <div class="seg-card secondary">
+        <div class="pct">20<span class="small">%</span></div>
+        <h4>B2B Customers</h4>
+        <div class="role">Secondary — 20% Revenue</div>
+        <ul>
+          <li><div><b>Insurance Firms</b><span>Use verified flood data for payouts</span></div></li>
+          <li><div><b>Agricultural Estates &amp; Private Infrastructure</b><span>Protect farmland and private assets</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="section pipeline" id="pipeline">
+  <div class="container">
+    <span class="section-tag">Customer Acquisition Pipeline</span>
+    <h2 class="section-title">From pilot to recurring revenue</h2>
+    <p class="section-sub">To earn trust from customers, we follow this pipeline — starting with free pre-monsoon pilots and progressing through public procurement into hardware deployment and recurring SaaS contracts.</p>
+
+    <div class="pipeline-track">
+      <div class="phase">
+        <span class="ph-num">PHASE 1</span>
+        <h4>Pre-Monsoon Pilots</h4>
+        <p>Deploy 5 free trial nodes at key WASA underpasses.</p>
+        <div class="goal">Goal: Prove system accuracy before monsoon season</div>
+      </div>
+      <div class="phase">
+        <span class="ph-num">PHASE 2</span>
+        <h4>Public Procurement</h4>
+        <p>Register with PPRA and apply for official government tenders.</p>
+        <div class="goal">Stakeholders: WASA, PDMA, Agri-Insurance</div>
+      </div>
+      <div class="phase">
+        <span class="ph-num">PHASE 3</span>
+        <h4>Hardware Deployment</h4>
+        <p>Supply nodes at PKR 20,000–25,000 per unit.</p>
+        <div class="goal">Margin: 65–70%</div>
+      </div>
+      <div class="phase">
+        <span class="ph-num">PHASE 4</span>
+        <h4>SaaS Onboarding</h4>
+        <p>Secure annual software contracts per district.</p>
+        <div class="goal">PKR 5–10 Lacs/year recurring revenue</div>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:30px">
+      <div class="card">
+        <div class="ico">🏛️</div>
+        <h3>WASA — Municipal Authorities</h3>
+        <p>Prevent flooding, protect equipment → Demos &amp; presentations.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🚑</div>
+        <h3>PDMA — Disaster Agencies</h3>
+        <p>45–90 min early warning → Official offers &amp; funding support.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🛡️</div>
+        <h3>Agri-Insurance Firms</h3>
+        <p>Verified flood data → API licensing &amp; pitch decks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOM -->
+<section class="section bom" id="bom">
+  <div class="container">
+    <span class="section-tag">Component Itemized Bill of Materials (BOM)</span>
+    <h2 class="section-title">What goes into every node</h2>
+    <p class="section-sub">The full bill of materials — every category and specific part that makes up a FloodGuard sensor node, all sourced from local Pakistani electronics markets.</p>
+
+    <div class="bom-table-wrap">
+      <table class="bom-tbl">
+        <thead>
+          <tr><th>Component Category</th><th>Specific Part / Module</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cat">Microcontroller</td><td class="part">ESP32-WROOM-32U (U.FL External Antenna)</td></tr>
+          <tr><td class="cat">Waterproof Sensor</td><td class="part">JSN-SR04T Waterproof Ultrasonic Transducer</td></tr>
+          <tr><td class="cat">Cellular Modem</td><td class="part">SIM800L / A7670 LTE Cat-1 M2M Module</td></tr>
+          <tr><td class="cat">Mesh Communication</td><td class="part">Semtech SX1276 Long Range Transceiver 868 MHz</td></tr>
+          <tr><td class="cat">Power Management</td><td class="part">5W Mono Solar Panel + 2× 18650 Li-ion + TP4056 BMS</td></tr>
+          <tr><td class="cat">Enclosure &amp; Cable</td><td class="part">IP67 ABS Box + ePTFE Vent Plug + IP68 Glands</td></tr>
+          <tr><td class="cat">PCB &amp; Connectors</td><td class="part">Custom Single-Layer PCB, Terminal Blocks, Wire</td></tr>
+        </tbody>
+      </table>
+      <div class="bom-total">
+        <div>
+          <div class="lbl">Total Build Cost (BOM)</div>
+          <div class="val"><span class="cur">PKR</span>6,800</div>
+        </div>
+        <div style="font-size:14px;color:rgba(255,255,255,.7);max-width:40ch">Against a B2G/B2B sale price of PKR 22,000 — a per-node margin of PKR 15,200 (~69%).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECONOMICS -->
+<section class="section economics" id="economics">
+  <div class="container">
+    <span class="section-tag">Unit Economics &amp; Profitability Breakdown</span>
+    <h2 class="section-title">Two revenue streams, both high-margin</h2>
+    <p class="section-sub">FloodGuard monetizes through a one-time hardware sale plus a recurring annual SaaS subscription per district. Both streams carry margins above 60%.</p>
+
+    <div class="econ-grid">
+      <div class="econ-card">
+        <span class="tag">Stream 1 — Hardware Unit Sale</span>
+        <h4>Per-node economics</h4>
+        <div class="econ-rows">
+          <div class="econ-row"><span class="k">Build Cost (BOM)</span><span class="v">PKR 6,800</span></div>
+          <div class="econ-row"><span class="k">Sale Price (B2G / B2B)</span><span class="v">PKR 22,000</span></div>
+          <div class="econ-row"><span class="k">Margin per Node</span><span class="v">PKR 15,200</span></div>
+          <div class="econ-row highlight"><span class="k">Margin</span><span class="v">~69%</span></div>
+        </div>
+        <div class="margin-bar"><div class="fill" style="width:69%"></div></div>
+      </div>
+      <div class="econ-card">
+        <span class="tag">Stream 2 — Recurring SaaS Subscription</span>
+        <h4>Per-district annual contract</h4>
+        <div class="econ-rows">
+          <div class="econ-row"><span class="k">Annual District Fee</span><span class="v">PKR 5–10 Lacs / yr</span></div>
+          <div class="econ-row"><span class="k">Cloud &amp; Data Cost</span><span class="v">PKR 180,000 / yr</span></div>
+          <div class="econ-row highlight"><span class="k">Margin</span><span class="v">~64%</span></div>
+        </div>
+        <div class="margin-bar"><div class="fill" style="width:64%"></div></div>
+        <p style="font-size:13px;color:rgba(255,255,255,.6);margin-top:14px">Recurring revenue from live dashboards layered on top of every deployed node.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="section team" id="team">
+  <div class="container">
+    <span class="section-tag">The Team</span>
+    <h2 class="section-title">Group Members</h2>
+    <p class="section-sub">FloodGuard was developed as a group entrepreneurship project by the team below.</p>
+
+    <div class="team-grid">
+      <div class="member">
+        <div class="avatar">IA</div>
+        <h4>Ibrahim Aziz</h4>
+        <div class="role">Co-founder</div>
+        <div class="id">bsce24027</div>
+      </div>
+      <div class="member">
+        <div class="avatar">MA</div>
+        <h4>Muhammad Arham</h4>
+        <div class="role">Co-founder</div>
+        <div class="id">bsce24054</div>
+      </div>
+      <div class="member">
+        <div class="avatar">AR</div>
+        <h4>Abdur Rab</h4>
+        <div class="role">Co-founder</div>
+        <div class="id">bsce24003</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band" id="cta">
+  <div class="container">
+    <h2>Questions? Let's talk deployment.</h2>
+    <p>Whether you represent a disaster authority, a municipal water service, or an insurance firm — we'd love to pilot FloodGuard at your most flood-vulnerable site before the next monsoon season.</p>
+    <a href="#home" class="btn btn-primary">Back to Top ↑</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div>
+      <div class="foot-logo"><span class="mark">⚠</span> FloodGuard</div>
+      <p style="font-size:14px;max-width:38ch">Localized IoT Flood Early Warning System — solar-powered sensor nodes that give communities a 45–90 minute heads-up before the water arrives.</p>
+    </div>
+    <div>
+      <h5>Sections</h5>
+      <ul>
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#solution">Solution</a></li>
+        <li><a href="#technical">Technical</a></li>
+        <li><a href="#business">Business</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Details</h5>
+      <ul>
+        <li><a href="#bom">Bill of Materials</a></li>
+        <li><a href="#economics">Unit Economics</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#cta">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="copyright">© 2026 FloodGuard — Entrepreneurship Group Project. All rights reserved.</div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  const toggle = document.getElementById('menuToggle');
+  const nav = document.getElementById('nav');
+  if(toggle){
+    toggle.addEventListener('click', ()=>{
+      nav.classList.toggle('open');
+    });
+    nav.querySelectorAll('a').forEach(a=>{
+      a.addEventListener('click', ()=> nav.classList.remove('open'));
+    });
+  }
+  // Header background intensify on scroll
+  const header = document.querySelector('header');
+  window.addEventListener('scroll', ()=>{
+    if(window.scrollY > 40){
+      header.style.background = 'rgba(48,54,66,.95)';
+    } else {
+      header.style.background = 'rgba(48,54,66,.78)';
+    }
+  });
+</script>
+</body>
+</html>
